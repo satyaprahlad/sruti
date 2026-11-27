@@ -8,11 +8,16 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
+    <div id="view-tanpura">
     <main class="app">
       <header>
         <p class="mark">Sruti</p>
         <h1>Tanpura</h1>
         <p class="lede" id="cycle">Pa · Sa · Sa · Sa</p>
+        <div class="modes">
+          <button type="button" class="active" id="tab-tanpura">Tanpura</button>
+          <button type="button" id="to-chords">Chords</button>
+        </div>
       </header>
 
       <section class="pitch" aria-label="Tonic">
@@ -100,6 +105,70 @@
     <div class="playbar">
       <button type="button" id="play">Play</button>
     </div>
+    </div>
+
+    <main class="app" id="view-chords" hidden>
+      <header>
+        <p class="mark">Sruti</p>
+        <h1>Chords</h1>
+        <p class="lede">A guitar chord to sing over</p>
+        <div class="modes">
+          <button type="button" id="to-tanpura">Tanpura</button>
+          <button type="button" class="active" id="tab-chords">Chords</button>
+        </div>
+      </header>
+
+      <section class="pitch" aria-label="Chord">
+        <button type="button" id="chord-down" aria-label="Lower chord">−</button>
+        <div class="sa-readout">
+          <p class="eyebrow" id="chord-quality">major</p>
+          <p class="sa" id="chord-name">C</p>
+          <p class="hz" id="chord-notes">C · E · G</p>
+        </div>
+        <button type="button" id="chord-up" aria-label="Raise chord">+</button>
+      </section>
+
+      <section class="fretboard" id="fretboard" aria-hidden="true"></section>
+
+      <section class="controls">
+        <div class="field">
+          <span class="field-label">Quality</span>
+          <div class="segment two" id="chord-quality-switch">
+            <button type="button" data-quality="major">Major</button>
+            <button type="button" data-quality="minor">Minor</button>
+          </div>
+        </div>
+
+        <label class="slider">
+          <span>Strum speed <strong id="bpm-read">96</strong></span>
+          <input id="bpm" type="range" min="30" max="168" step="1" value="96" />
+        </label>
+
+        <div class="field">
+          <span class="field-label"><span>Random chord <em>for practice</em></span></span>
+          <div class="segment two" id="random-chord">
+            <button type="button" data-random="off">Off</button>
+            <button type="button" data-random="on">On</button>
+          </div>
+        </div>
+
+        <label class="slider">
+          <span>New chord every <strong id="chord-every-read">30 s</strong></span>
+          <input id="chord-every" type="range" min="10" max="120" step="5" value="30" />
+        </label>
+        <p class="countdown" id="chord-countdown" hidden></p>
+
+        <label class="slider">
+          <span>Volume <strong id="chord-volume-read">80</strong></span>
+          <input id="chord-volume" type="range" min="0" max="100" step="1" value="80" />
+        </label>
+      </section>
+
+      <p class="status" id="chord-status" hidden></p>
+      <div class="playbar">
+        <button type="button" id="chord-play">Play</button>
+      </div>
+    </main>
     <script type="module" src="app.js"></script>
   </body>
 </html>

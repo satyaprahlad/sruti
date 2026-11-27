@@ -1,3 +1,5 @@
+import { startChords } from "./chords.js";
+
 const NOTES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 const MIN_MIDI = 45; // A2
 const MAX_MIDI = 60; // C4
@@ -85,6 +87,7 @@ $("first-string").addEventListener("click", (event) => {
 $("play").addEventListener("click", toggle);
 window.addEventListener("keydown", (event) => {
   if (event.target instanceof HTMLInputElement) return;
+  if ($("view-chords") && !$("view-chords").hidden) return;
   if (event.key === "ArrowLeft") stepSa(-1);
   if (event.key === "ArrowRight") stepSa(1);
   if (event.key === " ") {
@@ -94,6 +97,7 @@ window.addEventListener("keydown", (event) => {
 });
 
 render();
+startChords(stopTanpura);
 
 function stepSa(direction) {
   state.midi = Math.min(MAX_MIDI, Math.max(MIN_MIDI, state.midi + direction));
@@ -170,12 +174,19 @@ function noteName(midi) {
   return name + octave;
 }
 
-async function toggle() {
+function stopTanpura() {
   if (state.playing) {
     engine?.port.postMessage({ type: "stop" });
     state.playing = false;
     scheduleRandomSa();
     render();
+  }
+  audio?.suspend();
+}
+
+async function toggle() {
+  if (state.playing) {
+    stopTanpura();
     return;
   }
 

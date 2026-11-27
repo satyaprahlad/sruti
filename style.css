@@ -70,6 +70,84 @@ h1 {
   letter-spacing: 0.08em;
 }
 
+.modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.modes button {
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+}
+
+.modes button.active {
+  background: var(--marigold);
+  border-color: var(--marigold);
+  color: #1a100b;
+}
+
+.fretboard {
+  width: min(300px, 100%);
+  margin: 18px auto 0;
+}
+
+.nut-marks,
+.neck {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+}
+
+.nut-marks {
+  height: 24px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 14px;
+}
+
+.neck {
+  position: relative;
+  background:
+    linear-gradient(#5a3a22, #2c1a10);
+  border-radius: 0 0 10px 10px;
+  box-shadow: inset 0 0 0 1px rgba(255, 220, 170, 0.12);
+}
+
+.neck.has-nut {
+  border-top: 5px solid #f3e6cc;
+}
+
+.fret-no {
+  margin: 0 0 4px;
+  color: var(--gold);
+  font-size: 13px;
+}
+
+.neck i {
+  height: 34px;
+  border-bottom: 2px solid rgba(243, 230, 204, 0.55);
+  background:
+    linear-gradient(90deg, transparent calc(50% - 0.5px), rgba(231, 199, 138, 0.85) calc(50% - 0.5px), rgba(231, 199, 138, 0.85) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+  display: grid;
+  place-items: center;
+}
+
+.neck i.finger::after {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--marigold);
+  box-shadow: 0 0 0 2px rgba(26, 16, 11, 0.35);
+}
+
+.neck.strum {
+  box-shadow: inset 0 0 0 1px rgba(240, 162, 2, 0.85);
+}
+
 .pitch {
   display: grid;
   grid-template-columns: 52px 1fr 52px;
@@ -302,6 +380,10 @@ input[type="range"]::-webkit-slider-thumb {
   min-height: 1.2em;
   color: #ffb4a2;
   text-align: center;
+}
+
+.status.loading {
+  color: var(--gold);
 }
 
 .playbar {

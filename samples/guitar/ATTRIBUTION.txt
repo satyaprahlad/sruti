@@ -1,0 +1,8 @@
+Steel-string acoustic guitar notes from Meta Steel Guitar.
+
+Source: https://github.com/facebookincubator/Meta-open-sound
+Path: systems/instruments/meta-steel-guitar
+License: CC0 1.0 Universal. https://creativecommons.org/publicdomain/zero/1.0/
+
+These files are the medium-velocity recordings for the pitches this app strums,
+converted from the published Ogg files to AAC. The performances are unchanged.

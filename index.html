@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#140e09" />
+    <title>Sruti — Tanpura</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header>
+        <p class="mark">Sruti</p>
+        <h1>Tanpura</h1>
+        <p class="lede" id="cycle">Pa · Sa · Sa · Sa</p>
+      </header>
+
+      <section class="pitch" aria-label="Tonic">
+        <button type="button" id="sa-down" aria-label="Lower Sa">−</button>
+        <div class="sa-readout">
+          <p class="eyebrow">Sa · the note you sing</p>
+          <p class="sa" id="sa-name">C3</p>
+          <p class="hz" id="sa-hz">130.8 Hz</p>
+        </div>
+        <button type="button" id="sa-up" aria-label="Raise Sa">+</button>
+      </section>
+
+      <section class="instrument" aria-hidden="true">
+        <div class="strings">
+          <div class="string-col" id="col0">
+            <div class="wire" id="wire0"></div>
+            <span id="label0"><b>Pa</b></span>
+          </div>
+          <div class="string-col kharaj" id="col1">
+            <div class="wire" id="wire1"></div>
+            <span id="label1"><b>Sa</b><i class="dot"></i></span>
+          </div>
+          <div class="string-col" id="col2">
+            <div class="wire" id="wire2"></div>
+            <span id="label2"><b>Sa</b></span>
+          </div>
+          <div class="string-col" id="col3">
+            <div class="wire" id="wire3"></div>
+            <span id="label3"><b>Sa</b></span>
+          </div>
+        </div>
+        <div class="thread"></div>
+        <div class="bridge"></div>
+      </section>
+
+      <section class="controls">
+        <label class="slider">
+          <span>Fine tune <strong id="cents-read">0</strong></span>
+          <input id="cents" type="range" min="-50" max="50" step="1" value="0" />
+        </label>
+
+        <div class="field">
+          <span class="field-label"><span>Random Sa <em>for practice</em></span></span>
+          <div class="segment two" id="random-sa">
+            <button type="button" data-random="off">Off</button>
+            <button type="button" data-random="on">On</button>
+          </div>
+        </div>
+
+        <label class="slider">
+          <span>New note every <strong id="random-every-read">30 s</strong></span>
+          <input id="random-every" type="range" min="10" max="120" step="5" value="30" />
+        </label>
+        <p class="countdown" id="countdown" hidden></p>
+
+        <div class="field">
+          <span class="field-label">Tuning</span>
+          <div class="segment" id="first-string">
+            <button type="button" data-first="Pa" title="Pa, low Sa, Sa, Sa">Pa</button>
+            <button type="button" data-first="Ma" title="Ma, low Sa, Sa, Sa">Ma</button>
+            <button type="button" data-first="Ni" title="Shuddha Ni, low Sa, Sa, Sa">Ni</button>
+            <button type="button" data-first="ni" title="Komal Ni, low Sa, Sa, Sa">ni</button>
+            <button type="button" class="wide" data-first="SaPaSa" title="Low Sa, Pa, Sa, Sa">Sa Pa Sa</button>
+          </div>
+        </div>
+
+        <label class="slider">
+          <span>Pluck gap <strong id="gap-read">0.90 s</strong></span>
+          <input id="gap" type="range" min="0.45" max="1.5" step="0.01" value="0.9" />
+        </label>
+
+        <label class="slider">
+          <span>Jawari <strong id="jawari-read">72</strong></span>
+          <input id="jawari" type="range" min="0" max="100" step="1" value="72" />
+        </label>
+
+        <label class="slider">
+          <span>Volume <strong id="volume-read">75</strong></span>
+          <input id="volume" type="range" min="0" max="100" step="1" value="75" />
+        </label>
+      </section>
+
+      <p class="status" id="status" hidden></p>
+    </main>
+    <div class="playbar">
+      <button type="button" id="play">Play</button>
+    </div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

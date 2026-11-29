@@ -42,7 +42,7 @@ button {
 .app {
   width: min(440px, 100%);
   margin: 0 auto;
-  padding: 28px 22px 32px;
+  padding: calc(18px + env(safe-area-inset-top)) 22px 32px;
 }
 
 header {
@@ -387,20 +387,23 @@ input[type="range"]::-webkit-slider-thumb {
 }
 
 .playbar {
-  width: min(440px, calc(100% - 44px));
-  margin: 18px auto 28px;
+  position: fixed;
+  z-index: 5;
+  top: calc(12px + env(safe-area-inset-top));
+  right: max(16px, calc(50vw - 204px));
+  margin: 0;
 }
 
 .playbar button {
   display: block;
-  width: min(440px, 100%);
-  height: 56px;
-  margin: 0 auto;
+  min-width: 76px;
+  height: 40px;
+  padding: 0 16px;
   border: 0;
   border-radius: 999px;
   background: var(--marigold);
   color: #1a100b;
-  font-size: 20px;
+  font-size: 16px;
 }
 
 .playbar button.is-on {

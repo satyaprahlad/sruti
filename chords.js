@@ -1,3 +1,5 @@
+import { setAccompaniment } from "./taal.js";
+
 const NOTES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 const FLATS = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
 // Standard guitar tuning, low string first: E A D G B E.
@@ -27,6 +29,7 @@ const state = {
   random: Boolean(saved.random),
   every: clamp(saved.every ?? 30, 10, 120),
   volume: clamp(saved.volume ?? 0.8, 0, 1),
+  hideKey: Boolean(saved.hideKey),
   playing: false,
 };
 
@@ -78,6 +81,10 @@ export function startChords(stopTanpura) {
     commit(false);
   });
   $("chord-play").addEventListener("click", toggle);
+  $("chord-key-toggle").addEventListener("click", () => {
+    state.hideKey = !state.hideKey;
+    commit(false);
+  });
   window.addEventListener("keydown", (event) => {
     if ($("view-chords").hidden || event.target instanceof HTMLInputElement) return;
     if (event.key === "ArrowLeft") stepRoot(-1);
@@ -110,9 +117,15 @@ function commit(restrum) {
 
 function render() {
   const frets = shape(state.root, state.minor);
-  $("chord-name").textContent = NOTES[state.root];
+  const readout = $("chord-readout");
+  readout.classList.toggle("is-covered", state.hideKey);
+  $("chord-name").textContent = state.hideKey ? "•••" : NOTES[state.root];
   $("chord-quality").textContent = state.minor ? "minor" : "major";
-  $("chord-notes").textContent = noteNames(frets).join("  ·  ");
+  $("chord-notes").textContent = state.hideKey ? "\u00a0" : noteNames(frets).join("  ·  ");
+  $("fretboard").classList.toggle("is-covered", state.hideKey);
+  const keyToggle = $("chord-key-toggle");
+  keyToggle.setAttribute("aria-pressed", String(state.hideKey));
+  keyToggle.setAttribute("aria-label", state.hideKey ? "Show key" : "Hide key");
   $("bpm").value = String(state.bpm);
   $("bpm-read").textContent = `${state.bpm} bpm`;
   $("chord-every").value = String(state.every);
@@ -231,6 +244,7 @@ async function toggle() {
   try {
     await ensureAudio();
     state.playing = true;
+    setAccompaniment(true);
     restartStrum();
     status.hidden = true;
     status.classList.remove("loading");
@@ -252,6 +266,7 @@ async function toggle() {
 function stopGuitar() {
   window.clearTimeout(strumTimer);
   strumTimer = 0;
+  setAccompaniment(false);
   if (state.playing) {
     state.playing = false;
     releaseStrings(audio ? audio.currentTime : 0);
@@ -309,9 +324,20 @@ function armNextStrum() {
 
 function playStrum(when) {
   window.setTimeout(flashStrum, Math.max(0, (when - audio.currentTime) * 1000));
+  accentBeat(when);
   chordNotes().forEach((note, step) => {
     playNote(note.index, note.midi, when + step * 0.012);
   });
+}
+
+function accentBeat(when) {
+  const level = state.volume * 0.7;
+  const now = Math.max(audio.currentTime, when - 0.05);
+  gain.gain.cancelScheduledValues(now);
+  gain.gain.setValueAtTime(level, now);
+  gain.gain.linearRampToValueAtTime(level * 0.4, when);
+  gain.gain.linearRampToValueAtTime(level * 1.2, when + 0.03);
+  gain.gain.linearRampToValueAtTime(level, when + 0.16);
 }
 
 function playNote(index, midi, when) {
@@ -410,6 +436,7 @@ function persist() {
       random: state.random,
       every: state.every,
       volume: state.volume,
+      hideKey: state.hideKey,
     }),
   );
 }

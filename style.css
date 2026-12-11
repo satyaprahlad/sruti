@@ -95,6 +95,10 @@ h1 {
   margin: 18px auto 0;
 }
 
+.fretboard.is-covered {
+  visibility: hidden;
+}
+
 .nut-marks,
 .neck {
   display: grid;
@@ -150,10 +154,10 @@ h1 {
 
 .pitch {
   display: grid;
-  grid-template-columns: 52px 1fr 52px;
+  grid-template-columns: 52px minmax(0, 1fr) 52px;
   align-items: center;
   gap: 8px;
-  margin-top: 22px;
+  margin-top: 16px;
 }
 
 .pitch > button {
@@ -176,16 +180,89 @@ h1 {
   font-size: 13px;
 }
 
+.key-toggle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.sa-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px 8px;
+}
+
 .sa {
-  margin: 2px 0 0;
-  font-size: 56px;
+  margin: 0;
+  font-size: clamp(30px, 8vw, 44px);
   line-height: 0.95;
   letter-spacing: -0.04em;
 }
 
-.hz {
-  margin: 4px 0 0;
+.key-icon {
+  width: 44px;
+  height: 44px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+}
+
+.key-toggle svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+
+.key-toggle .lid {
+  display: none;
+}
+
+.key-toggle[aria-pressed="true"] .lid {
+  display: block;
+}
+
+.key-toggle[aria-pressed="true"] .key-icon {
   color: var(--gold);
+  border-color: var(--gold);
+}
+
+.sa-readout.is-covered .sa,
+.sa-readout.is-covered .hz {
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.hz {
+  color: var(--gold);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+@media (max-width: 440px) {
+  .pitch {
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  .pitch > button {
+    width: 44px;
+    height: 44px;
+  }
 }
 
 .instrument {
@@ -203,8 +280,8 @@ h1 {
 .strings {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  height: min(28vh, 240px);
-  min-height: 150px;
+  height: min(16vh, 132px);
+  min-height: 96px;
 }
 
 .string-col {
@@ -410,6 +487,90 @@ input[type="range"]::-webkit-slider-thumb {
   background: transparent;
   color: var(--gold);
   box-shadow: inset 0 0 0 1.5px var(--gold);
+}
+
+.taal-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.taal-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.taal-list button {
+  flex: 1 1 30%;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  font-size: 14px;
+}
+
+.taal-list button.active {
+  background: var(--marigold);
+  border-color: var(--marigold);
+  color: #1a100b;
+}
+
+.taal-cycle {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 10px;
+  min-height: 46px;
+}
+
+.vibhag {
+  display: flex;
+  gap: 2px;
+}
+
+.beat {
+  width: 20px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.beat b {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 560;
+}
+
+.beat i {
+  display: block;
+  min-height: 1em;
+  color: var(--gold);
+  font-style: normal;
+  font-size: 11px;
+}
+
+.beat.is-open i {
+  color: var(--muted);
+}
+
+.beat.is-now b {
+  background: var(--marigold);
+  color: #1a100b;
+}
+
+.taal-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
 }
 
 @media (prefers-reduced-motion: reduce) {

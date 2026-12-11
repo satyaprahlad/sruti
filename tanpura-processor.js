@@ -1,6 +1,6 @@
-// Four tanpura strings.
-// Each pluck is a set of partials. Higher ones bloom late, which is the jawari buzz.
-// The two Sa strings are a few cents apart so the drone slowly beats.
+// Four tanpura strings. Each one is sounded in turn and keeps ringing.
+// Higher partials bloom after the stroke: that is the jawari.
+// The two Sa strings sit a few cents apart, so the drone slowly wavers.
 
 const HARMONICS = 16;
 const TABLE = 2048;
@@ -12,7 +12,7 @@ for (let i = 0; i < TABLE; i++) {
 WAVE[TABLE] = WAVE[0];
 
 const BRIGHTNESS = [1, 0.42, 1, 1];
-const SWING = [1, 1.012, 0.988, 1.018];
+const SWING = [1, 1.012, 0.988, 1.015];
 
 class Resonator {
   constructor(sampleRate, freq, q) {
@@ -47,44 +47,31 @@ class Voice {
     this.phase = new Float32Array(HARMONICS);
     this.inc = new Float32Array(HARMONICS);
     this.weight = new Float32Array(HARMONICS);
-    this.noise = new Float32Array(Math.floor(sampleRate * 0.04));
-    this.noisePos = this.noise.length;
+    this.base = new Float32Array(HARMONICS);
     this.f0 = 0;
     this.born = 0;
     this.on = false;
   }
 
-  pluck(f0, when, jawari) {
+  pluck(f0, when) {
     this.f0 = f0;
-    this.born = when;
     this.on = true;
-    this.noisePos = 0;
+    this.born = when;
 
-    let previous = 0;
-    for (let i = 0; i < this.noise.length; i++) {
-      const white = Math.random() * 2 - 1;
-      previous = previous * 0.72 + white * 0.28;
-      const tick = Math.exp(-i / (this.sampleRate * 0.008));
-      this.noise[i] = previous * tick * 0.35;
-    }
-
-    const stiffness = 0.00006;
+    const stiffness = 0.00008;
     for (let h = 0; h < HARMONICS; h++) {
       const n = h + 1;
       const freq = f0 * n * Math.sqrt(1 + stiffness * n * n);
       if (freq > this.sampleRate * 0.45) {
-        this.weight[h] = 0;
+        this.base[h] = 0;
         this.inc[h] = 0;
         continue;
       }
-      const slope = 1.45 - 0.55 * this.brightness;
-      let weight = Math.pow(n, -slope);
-      if (n >= 4 && n <= 11) weight *= 1 + jawari * this.brightness * 1.35;
-      this.weight[h] = weight;
+      const slope = 1.35 - 0.45 * this.brightness;
+      this.base[h] = Math.pow(n, -slope);
       this.inc[h] = freq / this.sampleRate;
-      this.phase[h] = 0;
-      this.env[h] = 0;
     }
+    this.refresh(when, 0);
   }
 
   retune(f0) {
@@ -97,12 +84,9 @@ class Voice {
   refresh(now, jawari) {
     if (!this.on) return;
     const t = (now - this.born) / this.sampleRate;
-    if (t > 12) {
-      this.on = false;
-      return;
-    }
     for (let h = 0; h < HARMONICS; h++) {
-      this.env[h] = this.weight[h] * envelope(h + 1, t, jawari, this.brightness);
+      const n = h + 1;
+      this.env[h] = this.base[h] * envelope(n, t, jawari, this.brightness);
     }
   }
 
@@ -121,23 +105,22 @@ class Voice {
       const a = WAVE[i0];
       y += gain * (a + (WAVE[i0 + 1] - a) * frac);
     }
-    if (this.noisePos < this.noise.length) y += this.noise[this.noisePos++];
     return y;
   }
 }
 
 function envelope(n, t, jawari, brightness) {
-  const attack = n === 1 ? 0.004 : (0.025 + n * 0.028) * (0.35 + jawari);
-  const decay = 7.4 / Math.pow(n, 0.4);
+  const attack = n === 1 ? 0.01 : (0.045 + n * 0.032) * (0.35 + jawari);
+  const decay = 8.2 / Math.pow(n, 0.36);
   const rise = 1 - Math.exp(-t / attack);
   const fall = Math.exp(-t / decay);
   let shape = 1;
   if (n >= 3) {
-    const center = 0.12 + n * 0.03 * (0.45 + jawari);
-    const width = 0.22 + jawari * 0.3;
+    const center = 0.16 + n * 0.034 * (0.45 + jawari);
+    const width = 0.26 + jawari * 0.38;
     const bump = Math.exp(-((t - center) * (t - center)) / (2 * width * width));
-    const plain = 0.4 + 0.6 * brightness;
-    shape = plain * (1 - jawari) + jawari * (0.2 + bump);
+    const plain = 0.22 + 0.3 * brightness;
+    shape = plain * (1 - jawari) + jawari * (0.12 + bump);
   }
   return rise * fall * shape;
 }
@@ -147,7 +130,7 @@ class TanpuraProcessor extends AudioWorkletProcessor {
     super();
     this.voices = BRIGHTNESS.map((brightness) => new Voice(sampleRate, brightness));
     this.freqs = [196, 130.8, 261.6, 261.6];
-    this.interval = 0.9 * sampleRate;
+    this.interval = sampleRate;
     this.jawari = 0.72;
     this.playing = false;
     this.step = 0;
@@ -157,12 +140,13 @@ class TanpuraProcessor extends AudioWorkletProcessor {
     this.bodyHigh = new Resonator(sampleRate, 340, 1.3);
     this.dcX = 0;
     this.dcY = 0;
+    this.level = 0;
     this.port.onmessage = (event) => this.onMessage(event.data);
   }
 
   onMessage(data) {
     if (data.type === "params") {
-      this.interval = Math.max(0.3, data.interval) * sampleRate;
+      this.interval = Math.max(0.45, data.interval) * sampleRate;
       this.jawari = data.jawari;
       data.freqs.forEach((freq, i) => {
         this.voices[i].retune(freq);
@@ -170,9 +154,12 @@ class TanpuraProcessor extends AudioWorkletProcessor {
         if (data.brightness) this.voices[i].brightness = data.brightness[i];
       });
     } else if (data.type === "start") {
+      const fresh = !this.playing;
       this.playing = true;
-      this.step = 0;
-      this.next = this.time;
+      if (fresh) {
+        this.step = 0;
+        this.next = this.time;
+      }
     } else if (data.type === "stop") {
       this.playing = false;
     }
@@ -183,18 +170,19 @@ class TanpuraProcessor extends AudioWorkletProcessor {
     if (!left) return true;
 
     const frames = left.length;
-    let plucked = -1;
-
-    for (const voice of this.voices) voice.refresh(this.time, this.jawari);
+    let voiced = -1;
 
     for (let i = 0; i < frames; i++) {
       const now = this.time + i;
       if (this.playing && now >= this.next) {
-        this.voices[this.step].pluck(this.freqs[this.step], now, this.jawari);
-        plucked = this.step;
-        this.next = now + this.interval * SWING[this.step];
-        this.step = (this.step + 1) % 4;
+        const index = this.step;
+        this.voices[index].pluck(this.freqs[index], now);
+        voiced = index;
+        this.next = now + this.interval * SWING[index];
+        this.step = (index + 1) % this.voices.length;
       }
+
+      for (const voice of this.voices) voice.refresh(now, this.jawari);
 
       let y = 0;
       for (const voice of this.voices) y += voice.sample();
@@ -204,12 +192,18 @@ class TanpuraProcessor extends AudioWorkletProcessor {
       const dc = body - this.dcX + 0.995 * this.dcY;
       this.dcX = body;
       this.dcY = dc;
-      left[i] = Math.tanh(dc * level * 3.2);
+      const fade = 1 / (sampleRate * (this.playing ? 0.05 : 0.12));
+      this.level = this.playing ? Math.min(1, this.level + fade) : Math.max(0, this.level - fade);
+      left[i] = Math.tanh(dc * level * 3.2) * this.level;
+    }
+
+    if (!this.playing && this.level === 0) {
+      for (const voice of this.voices) voice.on = false;
     }
 
     for (let c = 1; c < outputs[0].length; c++) outputs[0][c].set(left);
     this.time += frames;
-    if (plucked >= 0) this.port.postMessage({ pluck: plucked });
+    if (voiced >= 0) this.port.postMessage({ pluck: voiced });
     return true;
   }
 }

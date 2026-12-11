@@ -70,6 +70,17 @@ h1 {
   letter-spacing: 0.08em;
 }
 
+.legal {
+  margin: 22px 0 8px;
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+
+.legal a {
+  color: var(--muted);
+}
+
 .modes {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -136,17 +136,19 @@
         <button type="button" id="chord-down" aria-label="Lower chord">−</button>
         <div class="sa-readout" id="chord-readout">
           <p class="eyebrow" id="chord-quality">major</p>
-          <p class="sa-line">
-            <span class="sa" id="chord-name">C</span>
-            <button type="button" class="key-toggle" id="chord-key-toggle" aria-pressed="false" aria-label="Hide key">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
+          <button type="button" class="key-toggle" id="chord-key-toggle" aria-pressed="false" aria-label="Hide key">
+            <span class="sa-value">
+              <span class="sa" id="chord-name">C</span>
+              <span class="hz" id="chord-notes">C · E · G</span>
+            </span>
+            <span class="key-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
                 <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z" />
                 <circle cx="12" cy="12" r="2.5" />
                 <path class="lid" d="M5 19 19 5" />
               </svg>
-            </button>
-          </p>
-          <p class="hz" id="chord-notes">C · E · G</p>
+            </span>
+          </button>
         </div>
         <button type="button" id="chord-up" aria-label="Raise chord">+</button>
       </section>

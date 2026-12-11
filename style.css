@@ -200,6 +200,24 @@ h1 {
   gap: 2px 8px;
 }
 
+#chord-readout .eyebrow {
+  margin-bottom: 10px;
+}
+
+#chord-readout .key-toggle {
+  align-items: center;
+}
+
+#chord-readout .sa {
+  line-height: 1;
+}
+
+#chord-readout .sa-value {
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
 .sa {
   margin: 0;
   font-size: clamp(30px, 8vw, 44px);
